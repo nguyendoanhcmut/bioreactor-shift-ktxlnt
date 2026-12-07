@@ -1,0 +1,98 @@
+{
+  "id": "bioreactor-shift",
+  "title": "Ca Trực Bể Sinh Học",
+  "genre": "process-control simulation",
+  "version": "0.3.0",
+  "domain": "wastewater-treatment-engineering",
+  "knowledgeGoal": "Apply CMAS Monod kinetics, AOB nitrification (4.57 O2 / 7.14 CaCO3), Preanoxic denitrification (IR, 2.86 O2 credit, 3.57 CaCO3 recovery), activated sludge troubleshooting (bulking, foaming, rising sludge), and submerged MBR membrane fouling control (X_m balance & TMP) to keep effluent within QCVN.",
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "platforms": ["desktop", "phone"],
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "onboarding": {
+    "firstAction": "raise-do"
+  },
+  "i18n": {
+    "locales": ["vi"],
+    "default": "vi",
+    "dir": "game/i18n"
+  },
+  "style": {
+    "source": "project",
+    "artBible": "design/art.md",
+    "palette": "design/palette.json",
+    "fonts": []
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "2D side-on cutaway SCADA technical diorama on flat-vector HTML5 Canvas without a 3D perspective ground plane."
+    }
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "flat-vector",
+    "stylisation": "industrial cutaway technical diorama with 3-step light ramps",
+    "palette": ["#0f1b24", "#162632", "#2ec4a6", "#e0a44b", "#22c55e", "#f0a732", "#e5534b", "#e9f1f5"],
+    "camera": "side-on cutaway cross-section",
+    "conceit": "municipal wastewater SCADA control diorama"
+  },
+  "ux": {
+    "consequences": "reaction",
+    "numericMeters": false,
+    "turnLimits": false,
+    "loss": "event"
+  },
+  "world": {
+    "layout": "spatial"
+  },
+  "life": {
+    "cast": "scene",
+    "dialogue": "none",
+    "depth": "flat"
+  },
+  "firstlook": {
+    "vi": {
+      "about": "Trò chơi mô phỏng vận hành bể sinh học xử lý nước thải theo chuẩn QCVN.",
+      "goal": ["Giữ bCOD và TSS đạt chuẩn XANH", "Giữ nước ra đạt chuẩn QCVN"],
+      "firstAction": ["Bật DO 2.0", "Bấm Bật DO 2.0"],
+      "confirmed": ["Bọt khí đã bật", "Tốt! Bọt khí đã bật, bCOD đang giảm!"],
+      "nextAction": ["Đặt SRT 6.0", "Bấm Đặt SRT 6.0"]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "ca01-raise-do",
+        "seed": 1,
+        "prefix": [],
+        "action": "raise-do"
+      },
+      {
+        "id": "ca01-cut-do",
+        "seed": 1,
+        "prefix": [],
+        "action": "cut-do"
+      },
+      {
+        "id": "ca01-raise-srt",
+        "seed": 1,
+        "prefix": ["raise-do"],
+        "action": "raise-srt"
+      },
+      {
+        "id": "ca01-commit",
+        "seed": 1,
+        "prefix": ["raise-do", "raise-srt"],
+        "action": "commit-day"
+      }
+    ]
+  }
+}

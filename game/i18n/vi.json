@@ -1,0 +1,32 @@
+{
+  "title": "Ca Trực Bể Sinh Học",
+  "subtitle": "Khởi động CMAS (Khử bCOD)",
+  "goal": "Điều chỉnh DO, SRT, tuần hoàn nội IR, kiềm và can thiệp sự cố để giữ nước ra đạt chuẩn QCVN trong ngân sách.",
+  "tutorial": {
+    "step1": "Nâng DO sục khí lên ít nhất 2.0 mg/L để ngăn bung bùn sợi và kích hoạt vi khuẩn nitrat hóa AOB.",
+    "step2": "Chỉnh SRT đủ dài giữ sinh khối (tăng mạnh khi nhiệt độ xuống 12°C) và châm kiềm giữ kiềm dư ≥ 70 g CaCO₃/m³.",
+    "step3": "Khi mở ngăn thiếu khí Preanoxic, bật tuần hoàn nội IR để khử NO₃-N, hoàn kiềm 3.57 và tiết kiệm oxy 2.86."
+  },
+  "actions": {
+    "commitDay": "Chốt ngày trực",
+    "raiseDo": "Tăng DO (+0.4 mg/L)",
+    "lowerDo": "Giảm DO (−0.4 mg/L)",
+    "raiseSrt": "Tăng SRT (+2 ngày)",
+    "lowerSrt": "Giảm SRT (−2 ngày)",
+    "raiseIr": "Tăng tuần hoàn nội IR (+1.0)",
+    "lowerIr": "Giảm tuần hoàn nội IR (−1.0)",
+    "raiseAlk": "Tăng liều kiềm (+40 g/m³)",
+    "lowerAlk": "Giảm liều kiềm (−40 g/m³)",
+    "rasChlorine": "Châm Clo liều thấp vào RAS",
+    "skimFoam": "Vớt váng mặt phá bọt Nocardia",
+    "boostRas": "Tăng bơm tuần hoàn bùn RAS",
+    "mbrBackwash": "Rửa ngược cụm màng MBR"
+  },
+  "controls": {
+    "srt": "Tuổi bùn SRT (ngày)",
+    "doSet": "Oxy hòa tan DO (mg/L)",
+    "ir": "Tuần hoàn nội IR (×Q)",
+    "alkDose": "Liều châm kiềm NaHCO₃ (g CaCO₃/m³)",
+    "intervention": "Can thiệp sự cố"
+  }
+}

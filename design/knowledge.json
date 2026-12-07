@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "goal": "Operate an activated sludge and preanoxic nitrogen-removal bioreactor by balancing SRT, DO, internal recycle IR, alkalinity dosing, and sludge troubleshooting interventions to keep effluent bCOD, TSS, NH4-N, NO3-N, and residual alkalinity within QCVN limits and budget.",
+  "player": "An environmental engineering student or plant operator trainee learning wastewater treatment kinetics (HCMUT KTXLNT Ch05-Ch07); no prior plant software experience is required.",
+  "rules": [
+    {
+      "id": "K1",
+      "statement": "In a completely mixed activated sludge (CMAS) reactor, effluent soluble bCOD follows Monod kinetics S = Ks*(1 + b_T*SRT)/(SRT*(Y*k_eff - b_T) - 1), carbonaceous oxygen demand follows R_o,C = Q*(S0 - S) - 1.42*P_X,bio, and maintaining DO >= 2.0 mg/L with sufficient SRT prevents washout and low-DO filamentous bulking.",
+      "kind": "skill",
+      "boundary": "simplified",
+      "boundaryNote": "Daily pseudo-steady-state steps apply 20C textbook defaults (Y=0.40, k=12.5/d, Ks=10 mg/L, b=0.12/d) with Arrhenius temperature scaling and Monod DO switching rather than full dynamic ASM1 ODE integration.",
+      "misconception": "Minimum aeration (DO < 1.5 mg/L) and short SRT save electricity with no downside for effluent quality or settling.",
+      "source": "Metcalf & Eddy, Wastewater Engineering: Treatment and Resource Recovery, 5th ed. (McGraw-Hill, 2014), Ch. 7 & Ch. 8 (Suspended Growth Biological Treatment Processes, CMAS Monod kinetics and 1.42 g COD/g VSS oxygen balance); HCMUT KTXLNT Ch05.1 & Ch06.",
+      "verification": "At 20C with Q=10,000 m3/d and bCOD=260 mg/L, setting SRT=6 d and DO=2.0 mg/L keeps bCOD <= 25 mg/L, TSS <= 30 mg/L, and matches R_o,C = Q*(S0 - S) - 1.42*P_X,bio; leaving default SRT=2.5 d and DO=0.7 mg/L causes compliance failure and bulking.",
+      "dependsOn": [],
+      "mechanic": "DO and SRT controls determine Monod effluent bCOD, biomass yield P_X,bio, blower power cost, and low-DO bulking risk"
+    },
+    {
+      "id": "K2",
+      "statement": "Autotrophic AOB nitrification follows dual-Monod kinetics with strong Arrhenius temperature sensitivity (theta_mu = 1.072), requiring 4.57 g O2 and consuming 7.14 g CaCO3 alkalinity per g NH4-N oxidized; SRT must exceed temperature-adjusted SRT_min and residual alkalinity must stay >= 70 g CaCO3/m3 to hold pH 6.8-7.2.",
+      "kind": "skill",
+      "boundary": "exact",
+      "misconception": "Nitrification needs no extra alkalinity and runs at the same SRT in 12C winter water as at 20C.",
+      "source": "Metcalf & Eddy, Wastewater Engineering: Treatment and Resource Recovery, 5th ed. (McGraw-Hill, 2014), Ch. 7 & Ch. 8 (Biological Nitrification kinetics, 4.57 g O2/g N, 7.14 g CaCO3/g N alkalinity consumption, and Arrhenius temperature correction); HCMUT KTXLNT Ch05.2 & Ch06.",
+      "verification": "At 12C (Shift 3, Day 3), SRT=3.2 d washes out AOB (NH4-N > 15 mg/L) while SRT=12 d with DO=2.5 mg/L keeps NH4-N <= 4 mg/L; in Shift 2 (TKN=42 mg/L, alkIn=170 g/m3), omitting alkalinity dosing drops residual alkalinity below 70 g/m3 and collapses pH.",
+      "dependsOn": ["K1"],
+      "mechanic": "SRT, DO, and alkalinity dosing controls govern AOB retention against cold washout, nitrification oxygen demand, and pH stability"
+    },
+    {
+      "id": "K3",
+      "statement": "In a preanoxic MLE configuration, internal recycle IR = NOx/N_e - 1 - R_ras returns nitrate to the anoxic zone where denitrification removes NO3-N, recovers 3.57 g CaCO3 alkalinity per g N reduced, and provides 2.86 g O2 oxygen credit per g N reduced; excessive aerobic DO (> 2.2 mg/L) recycled via IR penalizes anoxic SDNR.",
+      "kind": "skill",
+      "boundary": "simplified",
+      "boundaryNote": "Specific denitrification rate SDNR is modeled with temperature factor 1.026^(T-20), F/M_b loading, and an explicit DO-carryover penalty factor rather than multi-compartment hydraulic dispersion.",
+      "misconception": "Higher aerobic DO always improves total nitrogen removal, and denitrification only removes nitrate without affecting alkalinity or aeration energy.",
+      "source": "Metcalf & Eddy, Wastewater Engineering: Treatment and Resource Recovery, 5th ed. (McGraw-Hill, 2014), Ch. 8 (Biological Nitrogen Removal, MLE preanoxic IR ratio, 3.57 g CaCO3/g N alkalinity recovery, 2.86 g O2/g N oxygen credit, and SDNR); HCMUT KTXLNT Ch07.",
+      "verification": "In Shift 4, raising IR from 0 to 3.0 at DO=2.2 mg/L lowers NO3-N below 9 mg/L, recovers 3.57*dN alkalinity, credits 2.86*Q*dN/1000 kg O2/d, and cuts net O2 demand; pushing DO to 4.2 mg/L with IR=3.0 reduces sdnr_adj due to DO carryover.",
+      "dependsOn": ["K2"],
+      "mechanic": "Internal recycle IR and DO setpoints trade off nitrate return, alkalinity/oxygen credits, pumping energy, and DO carryover into the anoxic tank"
+    },
+    {
+      "id": "K4",
+      "statement": "Activated sludge separation upsets have distinct root causes and targeted remedies: filamentous bulking (SVI > 150 mL/g from low DO/pH) requires raising DO >= 2.0 mg/L and short-term low-dose RAS chlorination; Nocardioform foaming (long SRT > 14 d + grease) requires surface skimming and shorter SRT; clarifier rising sludge (N2 bubbles from high NO3-N at warm temperature) requires preanoxic nitrate removal via IR and boosted RAS return.",
+      "kind": "skill",
+      "boundary": "simplified",
+      "boundaryNote": "SVI, surface foam coverage, and rising sludge risk evolve through daily diagnostic response curves keyed to DO, SRT, grease, temperature, NO3-N, and single-day operational interventions.",
+      "misconception": "Any clarifier or foam problem can be fixed by a single generic intervention or by cranking SRT and aeration to maximum.",
+      "source": "Metcalf & Eddy, Wastewater Engineering: Treatment and Resource Recovery, 5th ed. (McGraw-Hill, 2014), Ch. 8 (Activated Sludge Process Control and Troubleshooting: filamentous bulking, Nocardioform foaming, and rising sludge); HCMUT KTXLNT Ch06.",
+      "verification": "In Shift 5 (SVI=190, foam=68%), DO=2.4 + SRT=9 + ras_chlorine drops SVI < 150 on Day 1 and skim_foam clears foam < 25% on Day 2; in Shift 6 (25C, rising=55%), IR=3.5 + boost_ras eliminates rising sludge to 0%.",
+      "dependsOn": ["K1", "K3"],
+      "mechanic": "Diagnostic microscope/tank indicators pair with one-per-day interventions (ras_chlorine, skim_foam, boost_ras, mbr_backwash) and SRT/DO/IR tuning"
+    }
+  ]
+}

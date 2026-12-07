@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "Cụm Sinh học Hiếu khí & Khử Nitơ (Ch05–Ch07): vận hành CMAS/Preanoxic, chỉnh SRT/DO/IR/kiềm, xử lý bung bùn & trồi bùn; Gọn & Thực chiến (MVP) tiếng Việt, chơi được trên điện thoại, style flat-vector.",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "chỉnh SRT/DO/IR/kiềm",
+      "text": "Adjusting DO and SRT in Shift 1 updates bioreactor setpoints and advances the shift cleanly with compliant effluent.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["raise-do", "raise-srt", "commit-day"],
+        "expect": "s.controls.doSet >= 1.8 && s.controls.srt >= 5 && s.day >= 1 && s.strikes === 0"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "xử lý bung bùn & trồi bùn",
+      "text": "Cutting aeration DO below 1.5 mg/L in Shift 1 triggers filamentous bulking (SVI > 150) and registers a QCVN strike.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["cut-do", "commit-day"],
+        "expect": "s.svi > 150 && s.strikes >= 1"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "domain",
+      "text": "In Shift 2 (nitrification), dosing alkalinity and sufficient SRT keeps effluent NH4-N and residual alkalinity within QCVN.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["raise-do", "raise-srt", "commit-day", "commit-day", "commit-day", "dose-alk", "commit-day"],
+        "expect": "s.turn === 1 && s.NH4_eff <= 5.0 && s.pH >= 6.8"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "domain",
+      "text": "In Shift 2, skipping alkalinity and running short SRT causes AOB washout and a QCVN violation strike.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["raise-do", "raise-srt", "commit-day", "commit-day", "commit-day", "skip-alk", "commit-day"],
+        "expect": "s.turn === 1 && s.strikes >= 1 && s.NH4_eff > 5.0"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "genre",
+      "text": "Ignoring controls via repeated idle wait actions accumulates violations and loses the shift campaign.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["wait", "wait", "wait", "wait"],
+        "expect": "s.strikes >= 4"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "harness",
+      "text": "Progressing from Shift 1 to Shift 2 escalates turn pressure monotonically while keeping state JSON-serializable.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["raise-do", "raise-srt", "commit-day", "commit-day", "commit-day"],
+        "expect": "s.turn === 1 && s.pressure > 0.25 && s.daysCompleted === 3"
+      }
+    }
+  ]
+}

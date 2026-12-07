@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sessionMinutes": 8,
+  "beats": [
+    {
+      "id": "ca01-cmas",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": ["K1"],
+      "newConcepts": [
+        "DO aeration >= 2.0 mg/L",
+        "SRT biomass retention"
+      ],
+      "goal": "Stabilize carbonaceous bCOD and TSS effluent in basic aerobic CMAS without triggering low-DO filamentous bulking.",
+      "minutes": 1.2
+    },
+    {
+      "id": "ca02-nitrif",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": ["K1", "K2"],
+      "newConcepts": [
+        "AOB nitrification",
+        "7.14 alkalinity balance"
+      ],
+      "goal": "Establish AOB nitrification (NH4-N <= 5 mg/L) while dosing alkalinity to cover 7.14 g CaCO3/g N and keep residual alkalinity >= 70 g/m3.",
+      "minutes": 1.3
+    },
+    {
+      "id": "ca03-cold",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "rules": ["K1", "K2"],
+      "newConcepts": [
+        "12C Arrhenius cold shock"
+      ],
+      "goal": "Prevent AOB washout as influent drops from 20C to 12C by extending SRT and raising DO without causing foam.",
+      "minutes": 1.3
+    },
+    {
+      "id": "ca04-anoxic",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": ["K2", "K3"],
+      "newConcepts": [
+        "Preanoxic IR recycle",
+        "3.57 alk & 2.86 O2 credit"
+      ],
+      "goal": "Operate the preanoxic zone with internal recycle IR to cut NO3-N <= 9 mg/L while capturing alkalinity recovery and oxygen credit.",
+      "minutes": 1.3
+    },
+    {
+      "id": "ca05-trouble",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": ["K1", "K4"],
+      "newConcepts": [
+        "Bulking & Nocardia rescue"
+      ],
+      "goal": "Rescue an upset bioreactor with SVI = 190 mL/g filamentous bulking and 68% Nocardioform foam using targeted RAS chlorination and surface skimming.",
+      "minutes": 1.4
+    },
+    {
+      "id": "ca06-climax",
+      "kind": "climax",
+      "intendedDifficulty": 5,
+      "rules": ["K1", "K2", "K3", "K4"],
+      "newConcepts": [],
+      "goal": "Survive peak summer shock loads at 25-26C while eliminating clarifier rising sludge and meeting full QCVN Class A effluent standards within budget.",
+      "minutes": 1.5
+    }
+  ],
+  "turnPressure": {
+    "turnPath": ["turn"],
+    "pressurePath": ["pressure"],
+    "checkpoints": [
+      { "turn": 0, "intendedDifficulty": 1 },
+      { "turn": 1, "intendedDifficulty": 2 },
+      { "turn": 2, "intendedDifficulty": 3 },
+      { "turn": 4, "intendedDifficulty": 4 },
+      { "turn": 5, "intendedDifficulty": 5 }
+    ],
+    "metric": "Normalized operational pressure across the 6-shift progression (0.20, 0.35, 0.55, 0.70, 0.85, 1.00) reflecting tighter effluent targets, temperature shocks, coupled nitrogen/alkalinity stoichiometry, and sludge upset severity."
+  }
+}

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ca Trực Bể Sinh Học — Phòng Điều Khiển SCADA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1b24'/%3E%3Cpath d='M32 12 C24 25 18 33 18 41 a14 14 0 0 0 28 0 C46 33 40 25 32 12 Z' fill='%232ec4a6'/%3E%3Ccircle cx='27' cy='39' r='3' fill='%23e9f1f5' opacity='0.85'/%3E%3Ccircle cx='35' cy='45' r='2' fill='%23e0a44b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="scada-shell">
+    <!-- TOP SCADA BAR -->
+    <header class="topbar" id="topbar" data-ga-hud>
+      <div class="topbar-group topbar-left">
+        <button id="btn-shifts" class="scada-btn shift-picker-btn" type="button" title="Chọn ca trực (7 ca)">
+          <span class="status-led led-teal" id="topbar-led"></span>
+          <span class="shift-code" id="shift-code">CA 01</span>
+          <span class="shift-title" id="shift-title" data-ga-copy="subtitle">Khởi động CMAS (Khử bCOD)</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <div class="topbar-group topbar-center">
+        <div class="shift-clock" id="shift-clock" aria-live="polite">
+          <div class="clock-row">
+            <span class="clock-day" id="clock-day">Ngày 1/5</span>
+            <span class="clock-sep">·</span>
+            <span class="clock-time" id="clock-time">06:00</span>
+          </div>
+          <div class="clock-bar-track">
+            <div class="clock-bar-fill" id="clock-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="playback-cluster" role="group" aria-label="Điều khiển thời gian ca trực">
+          <button id="btn-pause" class="scada-btn icon-btn" type="button" title="Tạm dừng / Tiếp tục (Space)" aria-label="Tạm dừng hoặc tiếp tục">⏸</button>
+          <button id="btn-wait" class="scada-btn icon-btn" type="button" data-ga-action="wait" title="Chờ qua ngày không đổi thông số" aria-label="Chờ qua ngày">⏳</button>
+          <button id="btn-speed-1x" class="scada-btn speed-btn is-active" type="button" title="Tốc độ 1x (Phím 1)">1x</button>
+          <button id="btn-speed-2x" class="scada-btn speed-btn" type="button" title="Tốc độ 2x (Phím 2)">2x</button>
+          <button id="btn-commit-day" class="scada-btn commit-btn" type="button" title="Chốt kết quả ngày hiện tại ngay">⏭ <span class="btn-label">Chốt ngày</span></button>
+        </div>
+      </div>
+
+      <div class="topbar-group topbar-right">
+        <div class="topbar-stats">
+          <div class="stat-pill" id="stat-compliant-pill" title="Số ngày đạt chuẩn QCVN / mục tiêu tối thiểu">
+            <span class="stat-k">Đạt</span>
+            <span class="stat-v" id="stat-compliant">0/4</span>
+          </div>
+          <div class="stat-pill" id="stat-budget-pill" title="Tổng chi phí vận hành / ngân sách ca trực">
+            <span class="stat-k">Quỹ</span>
+            <span class="stat-v" id="stat-budget">$0/$5200</span>
+          </div>
+        </div>
+
+        <div class="tool-cluster">
+          <button id="btn-guide" class="scada-btn tool-btn" type="button" title="Hướng dẫn cách chơi (Phím H)">
+            <span aria-hidden="true">❓</span><span class="tool-text">Hướng dẫn</span>
+          </button>
+          <button id="btn-microscope" class="scada-btn tool-btn" type="button" title="Soi kính hiển vi bùn hoạt tính (Phím M)">
+            <span aria-hidden="true">🔬</span><span class="tool-text">Soi bùn</span>
+          </button>
+          <button id="btn-formulas" class="scada-btn tool-btn" type="button" title="Sổ tay công thức KTXLNT HCMUT">
+            <span aria-hidden="true">📐</span><span class="tool-text">Công thức</span>
+          </button>
+          <button id="btn-audio" class="scada-btn icon-btn" type="button" title="Bật / Tắt âm thanh" aria-label="Bật tắt âm thanh">🔊</button>
+          <button id="btn-reset" class="scada-btn icon-btn" type="button" title="Khởi động lại ca hiện tại" aria-label="Chơi lại ca">↻</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- COMPACT IN-SCENE MISSION GOAL BAR (Game-Anything data-ga-goal) -->
+      <div class="goal-bar" id="goal-bar">
+        <div class="goal-bar-main">
+          <span class="brand-title" data-ga-copy="title">Ca Trực Bể Sinh Học</span>
+          <span class="goal-sep" aria-hidden="true">·</span>
+          <span class="goal-bar-text" id="goal-bar-text" data-ga-goal>CA 01: bCOD ≤ 25 · TSS ≤ 30</span>
+        </div>
+        <div class="goal-bar-meta">
+          <span class="goal-status-pill" id="goal-status-pill" data-ga-feedback>⏸ Bước 1/3</span>
+        </div>
+      </div>
+
+      <!-- HERO STAGE: CANVAS DIORAMA + WORLD ACTIONS + RADIO DISPATCH + KPI SPARKLINES -->
+      <section class="stage-section" aria-label="Sân khấu bể sinh học và chỉ số QCVN">
+        <div class="canvas-stage" id="canvas-stage" data-ga-world data-ga-art-stage>
+          <canvas id="plant-canvas" aria-label="Sơ đồ cắt ngang nhà máy xử lý nước thải sinh học"></canvas>
+
+          <!-- IN-WORLD HOTSPOT ACTION BAR -->
+          <div class="world-action-bar" id="world-action-bar" role="group" aria-label="Thao tác nhanh trên bể"></div>
+
+          <!-- IN-STAGE INTERACTIVE COACH POPOVER (ZERO OVERLAP WITH KPI / RADIO / CONTROLS) -->
+          <aside class="coach-popover" id="coach-popover" hidden role="region" aria-label="Hướng dẫn tương tác">
+            <div class="coach-arrow" id="coach-arrow" aria-hidden="true"></div>
+            <div class="coach-top">
+              <span class="coach-step-badge" id="coach-step-badge">1/3</span>
+              <span class="coach-target-name" id="coach-target-name">Máy thổi khí DO</span>
+              <button id="btn-coach-skip" class="coach-skip-btn" type="button">Bỏ qua</button>
+            </div>
+            <p class="coach-prompt-text" id="coach-prompt-text"></p>
+            <div class="coach-footer">
+              <div class="coach-dots" id="coach-dots" aria-hidden="true">
+                <span class="coach-dot is-active"></span>
+                <span class="coach-dot"></span>
+                <span class="coach-dot"></span>
+              </div>
+              <div class="coach-footer-actions">
+                <button id="btn-coach-replay-ca1" class="coach-link-btn" type="button" hidden>↻ CA 01</button>
+                <button id="btn-coach-summary" class="coach-link-btn" type="button">Sổ tay</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- IN-STAGE COACH CONFIRMATION TOAST (TOP-RIGHT) -->
+          <div class="coach-confirm-toast" id="coach-confirm-toast" hidden role="status" aria-live="polite"></div>
+
+          <!-- INLINE HINT BANNER (TOGGLED BY GỢI Ý) -->
+          <div class="hint-popover" id="hint-popover" hidden>
+            <div class="hint-popover-head">
+              <span>💡 Gợi ý kỹ thuật</span>
+              <button id="btn-hint-close" class="mini-close" type="button" aria-label="Đóng gợi ý">✕</button>
+            </div>
+            <p class="hint-popover-text" id="hint-text"></p>
+          </div>
+        </div>
+
+        <!-- RADIO DISPATCH TOAST (COMPACT COLLAPSED BY DEFAULT, 1-CLICK EXPANDABLE) -->
+        <aside class="radio-toast severity-info is-collapsed" id="radio-toast" aria-live="polite">
+          <div class="radio-head">
+            <div class="radio-avatar" id="radio-avatar">MN</div>
+            <div class="radio-meta">
+              <div class="radio-speaker-row">
+                <span class="radio-speaker" id="radio-speaker">KS. Minh</span>
+                <span class="radio-role" id="radio-role">Đầu nguồn</span>
+              </div>
+              <span class="radio-event" id="radio-event">Dòng vào ổn định.</span>
+            </div>
+            <button id="btn-radio-toggle" class="radio-toggle" type="button" title="Thu gọn / Mở rộng bộ đàm" aria-label="Mở rộng bộ đàm">+</button>
+          </div>
+          <div class="radio-body" id="radio-body">
+            <p class="radio-text" id="radio-text">Đang kết nối bộ đàm hiện trường...</p>
+            <div class="influent-chips" id="influent-chips"></div>
+          </div>
+        </aside>
+
+        <!-- LIVE QCVN KPI + SPARKLINE STRIP -->
+        <div class="kpi-strip" id="kpi-strip" aria-label="Chỉ tiêu QCVN và đồ thị thời gian thực"></div>
+      </section>
+
+      <!-- COMPACT INDUSTRIAL CONTROL CONSOLE -->
+      <section class="console-section" aria-label="Bàn điều khiển thiết bị công nghiệp">
+        <div class="control-grid">
+          <!-- SRT / WAS VALVE -->
+          <article class="control-card" data-control="srt" id="ctrl-card-srt">
+            <div class="ctrl-head">
+              <div class="ctrl-title-wrap">
+                <span class="ctrl-tag">SRT</span>
+                <span class="ctrl-name" id="label-srt">Van xả bùn</span>
+              </div>
+              <span class="ctrl-value" id="val-srt">8.0 <small>ngày</small></span>
+            </div>
+            <div class="ctrl-input-row">
+              <button class="step-btn" type="button" data-step-target="srt" data-delta="-0.5" aria-label="Giảm SRT">−</button>
+              <input id="slider-srt" class="scada-slider" type="range" min="2" max="20" step="0.5" value="8" aria-label="Thời gian lưu bùn SRT" />
+              <button class="step-btn" type="button" data-step-target="srt" data-delta="0.5" aria-label="Tăng SRT">+</button>
+            </div>
+            <div class="ctrl-foot">
+              <span id="sub-srt-left">SRT_min AOB: —</span>
+              <button id="btn-quick-srt" class="ctrl-quick-btn" type="button" hidden>⚡ Đặt 6.0d</button>
+              <span id="sub-srt-right">MLVSS: —</span>
+            </div>
+          </article>
+
+          <!-- DO / BLOWER -->
+          <article class="control-card" data-control="do" id="ctrl-card-do">
+            <div class="ctrl-head">
+              <div class="ctrl-title-wrap">
+                <span class="ctrl-tag">DO</span>
+                <span class="ctrl-name" id="label-do">Máy thổi khí</span>
+              </div>
+              <span class="ctrl-value" id="val-do">2.0 <small>mg/L</small></span>
+            </div>
+            <div class="ctrl-input-row">
+              <button class="step-btn" type="button" data-step-target="do" data-delta="-0.1" aria-label="Giảm DO">−</button>
+              <input id="slider-do" class="scada-slider" type="range" min="0.4" max="5.0" step="0.1" value="2.0" aria-label="Oxy hòa tan DO" />
+              <button class="step-btn" type="button" data-step-target="do" data-delta="0.1" aria-label="Tăng DO">+</button>
+            </div>
+            <div class="ctrl-foot">
+              <span id="sub-do-left">O₂ ròng: —</span>
+              <button id="btn-quick-do" class="ctrl-quick-btn" type="button" hidden>⚡ Bật 2.0</button>
+              <span id="sub-do-right">Chi phí: —</span>
+            </div>
+          </article>
+
+          <!-- IR / INTERNAL RECYCLE -->
+          <article class="control-card" data-control="ir" id="ctrl-card-ir">
+            <div class="ctrl-head">
+              <div class="ctrl-title-wrap">
+                <span class="ctrl-tag">IR</span>
+                <span class="ctrl-name">Tuần hoàn nội</span>
+              </div>
+              <span class="ctrl-value" id="val-ir">0.0 <small>×Q</small></span>
+            </div>
+            <div class="ctrl-input-row">
+              <button class="step-btn" type="button" data-step-target="ir" data-delta="-0.1" aria-label="Giảm IR">−</button>
+              <input id="slider-ir" class="scada-slider" type="range" min="0" max="5.0" step="0.1" value="0" aria-label="Tỷ số tuần hoàn nội IR" />
+              <button class="step-btn" type="button" data-step-target="ir" data-delta="0.1" aria-label="Tăng IR">+</button>
+            </div>
+            <div class="ctrl-foot">
+              <span id="sub-ir-left">SDNR: —</span>
+              <span id="sub-ir-right">Khử N: —</span>
+            </div>
+            <div class="ctrl-lock-overlay" id="ir-lock-overlay" hidden>
+              <span>🔒 Mở ở CA 04 (Ngăn thiếu khí)</span>
+            </div>
+          </article>
+
+          <!-- ALKALINITY / NAOH HOPPER -->
+          <article class="control-card" data-control="alk" id="ctrl-card-alk">
+            <div class="ctrl-head">
+              <div class="ctrl-title-wrap">
+                <span class="ctrl-tag">KIỀM</span>
+                <span class="ctrl-name">Phễu NaOH</span>
+              </div>
+              <span class="ctrl-value" id="val-alk">0 <small>g/m³</small></span>
+            </div>
+            <div class="ctrl-input-row">
+              <button class="step-btn" type="button" data-step-target="alk" data-delta="-5" aria-label="Giảm châm kiềm">−</button>
+              <input id="slider-alk" class="scada-slider" type="range" min="0" max="200" step="5" value="0" aria-label="Liều châm kiềm" />
+              <button class="step-btn" type="button" data-step-target="alk" data-delta="5" aria-label="Tăng châm kiềm">+</button>
+            </div>
+            <div class="ctrl-foot">
+              <span id="sub-alk-left">Kiềm dư: —</span>
+              <span class="ctrl-defer-pill" id="alk-defer-pill" hidden>Mở ở CA 02</span>
+              <span id="sub-alk-right">pH: —</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- EMERGENCY 1-TAP INTERVENTIONS & QUICK ACTIONS -->
+        <div class="intervention-dock is-calm" id="intervention-dock">
+          <div class="dock-header">
+            <span class="dock-title" id="dock-title">CAN THIỆP SỰ CỐ · ỔN ĐỊNH</span>
+            <div class="sludge-badges" id="sludge-badges">
+              <span class="mini-badge" id="badge-svi">SVI 105</span>
+              <span class="mini-badge" id="badge-foam">Bọt 10%</span>
+              <span class="mini-badge" id="badge-rising">Trồi 0%</span>
+            </div>
+          </div>
+
+          <div class="intervention-buttons" id="intervention-buttons">
+            <button class="btn-intervention is-standby" type="button" data-intervention="ras_chlorine" id="btn-int-chlorine" title="Châm Clo liều thấp vào RAS trị bung bùn sợi (SVI > 150)">
+              <span class="int-name">🧪 Clo RAS</span>
+              <span class="int-cost">$90</span>
+            </button>
+            <button class="btn-intervention is-standby" type="button" data-intervention="skim_foam" id="btn-int-foam" title="Vớt váng mặt & phá bọt Nocardioform (Bọt > 55%)">
+              <span class="int-name">🧹 Vớt bọt</span>
+              <span class="int-cost">$70</span>
+            </button>
+            <button class="btn-intervention is-standby" type="button" data-intervention="boost_ras" id="btn-int-boost-ras" title="Tăng bơm RAS rút nhanh bùn đáy bể lắng trị trồi bùn N₂ (Trồi > 45%)">
+              <span class="int-name">⚡ Tăng RAS</span>
+              <span class="int-cost">$60</span>
+            </button>
+            <button class="btn-intervention btn-intervention-mbr is-standby" type="button" data-intervention="mbr_backwash" id="btn-int-mbr" hidden title="Rửa ngược & hóa chất màng MBR hạ áp suất TMP (TMP > 35 kPa)">
+              <span class="int-name">💧 Rửa MBR</span>
+              <span class="int-cost">$85</span>
+            </button>
+          </div>
+
+          <div class="dock-utilities">
+            <button id="btn-hint" class="scada-btn util-btn" type="button">💡 Gợi ý</button>
+            <button id="btn-log" class="scada-btn util-btn" type="button">📋 Nhật ký <span class="log-count" id="log-count">0</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: MICROSCOPE INSPECTOR -->
+  <div class="modal-backdrop" id="modal-microscope" hidden role="dialog" aria-modal="true" aria-labelledby="micro-modal-heading">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">KÍNH HIỂN VI PHA TƯƠNG PHẢN 400× PH2</span>
+          <h2 id="micro-modal-heading">Soi Bùn Hoạt Tính Trực Tiếp</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-microscope" aria-label="Đóng kính hiển vi">✕</button>
+      </div>
+      <div class="modal-body micro-layout">
+        <div class="micro-lens-wrap">
+          <canvas id="microscope-canvas" width="320" height="320" aria-label="Hình ảnh vi sinh vật bùn hoạt tính dưới kính hiển vi"></canvas>
+        </div>
+        <div class="micro-info">
+          <div class="micro-status-row">
+            <span class="severity-badge sev-ok" id="micro-badge">ỔN ĐỊNH</span>
+            <span class="micro-condition-tag" id="micro-condition-tag">healthy</span>
+          </div>
+          <h3 class="micro-title" id="micro-title">Bông bùn đặc khỏe</h3>
+          <p class="micro-summary" id="micro-summary"></p>
+          <div class="micro-remedy-box">
+            <div class="micro-remedy-label">Khuyến nghị kỹ thuật (HCMUT Ch06)</div>
+            <p class="micro-remedy" id="micro-remedy"></p>
+          </div>
+          <div class="micro-metrics-grid" id="micro-metrics-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: HCMUT FORMULA HANDBOOK -->
+  <div class="modal-backdrop" id="modal-formulas" hidden role="dialog" aria-modal="true" aria-labelledby="formulas-heading">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">SỔ TAY KỸ THUẬT XỬ LÝ NƯỚC THẢI (HCMUT)</span>
+          <h2 id="formulas-heading">Công Thức &amp; Thông Số Đang Chạy</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-formulas" aria-label="Đóng sổ tay công thức">✕</button>
+      </div>
+      <div class="modal-body formulas-body">
+        <div class="live-telemetry-box">
+          <div class="live-telemetry-title">Giá trị thời gian thực của bể hiện tại</div>
+          <div class="live-telemetry-grid" id="formulas-live-grid"></div>
+        </div>
+
+        <div class="formula-groups">
+          <section class="formula-card">
+            <h3>1. Ch05.1 — Động học Monod &amp; Bảo toàn COD</h3>
+            <p class="formula-eq">S = K<sub>s</sub>(1 + b·SRT) / [SRT(Y·k − b) − 1]</p>
+            <p class="formula-eq">R<sub>o,C</sub> = Q(S<sub>0</sub> − S) − 1.42·P<sub>X,bio</sub></p>
+            <p class="formula-note">Y = 0.40 g VSS/g bCOD, k = 12.5 d⁻¹, K<sub>s</sub> = 10 mg/L, b = 0.12 d⁻¹, θ<sub>k</sub> = 1.07.</p>
+          </section>
+
+          <section class="formula-card">
+            <h3>2. Ch05.2 — Nitrat hóa AOB &amp; Cân bằng Kiềm</h3>
+            <p class="formula-eq">μ<sub>AOB</sub> = μ<sub>max,T</sub> · [DO / (K<sub>o</sub> + DO)] · f(pH), &nbsp; θ = 1.072</p>
+            <p class="formula-eq">SRT<sub>min</sub> = 1 / (μ<sub>AOB</sub> − b<sub>AOB,T</sub>)</p>
+            <p class="formula-eq">O<sub>2</sub> = 4.57·NO<sub>x</sub> &nbsp;|&nbsp; Kiềm tiêu thụ = 7.14·NO<sub>x</sub> (giữ dư ≥ 70 g CaCO₃/m³)</p>
+          </section>
+
+          <section class="formula-card">
+            <h3>3. Ch07 — Thiếu khí Preanoxic &amp; Tuần hoàn nội IR</h3>
+            <p class="formula-eq">IR = NO<sub>x</sub> / N<sub>e</sub> − 1 − R<sub>RAS</sub></p>
+            <p class="formula-eq">SDNR<sub>20</sub> = 0.213 + 0.118·ln(F/M<sub>b</sub>), &nbsp; θ = 1.026</p>
+            <p class="formula-eq">Thu hồi kiềm = +3.57·ΔN &nbsp;|&nbsp; Tiết kiệm O<sub>2</sub> = −2.86·ΔN</p>
+            <p class="formula-note">Tránh DO &gt; 2.5 mg/L khi IR lớn vì kéo oxy dư về ngăn thiếu khí làm giảm SDNR.</p>
+          </section>
+
+          <section class="formula-card">
+            <h3>4. Ch06 — Ba Sự Cố Bùn Hoạt Tính Kinh Điển</h3>
+            <ul class="formula-list">
+              <li><strong>Bung bùn sợi (SVI &gt; 150 mL/g):</strong> Do DO &lt; 1.5 hoặc pH &lt; 6.6 → nâng DO ≥ 2.0, châm Clo liều thấp vào RAS.</li>
+              <li><strong>Nổi bọt Nocardioform (&gt; 55%):</strong> Do SRT &gt; 13.5 ngày + dầu mỡ → giảm SRT ≤ 11 ngày, vớt váng mặt.</li>
+              <li><strong>Trồi bùn bể lắng (&gt; 45%):</strong> Khử nitrat tạo bọt N₂ ở đáy bể lắng khi NO₃⁻ &gt; 14 mg/L &amp; T ≥ 20°C → tăng IR và tăng bơm RAS.</li>
+            </ul>
+          </section>
+
+          <section class="formula-card">
+            <h3>5. Ch06–Ch07 — Hệ Thống Màng Sinh Học MBR</h3>
+            <p class="formula-eq">R·X<sub>m</sub> = (1 + R)·X<sub>A</sub> &nbsp;→&nbsp; X<sub>m</sub> = X<sub>A</sub>(1 + R) / R</p>
+            <p class="formula-eq">TSS<sub>ra</sub> ≈ 1.2 mg/L &nbsp;|&nbsp; Giữ áp suất xuyên màng TMP ≤ 35 kPa</p>
+            <p class="formula-note">R<sub>RAS</sub> lớn (3.5) hỗ trợ khử nitrat; giữ DO ≥ 2.5 mg/L thổi sạch màng và chạy Rửa ngược màng (mbr_backwash) khi TMP tăng cao.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SHIFT SELECTOR -->
+  <div class="modal-backdrop" id="modal-shifts" hidden role="dialog" aria-modal="true" aria-labelledby="shifts-heading">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">DANH SÁCH 7 CA TRỰC VẬN HÀNH</span>
+          <h2 id="shifts-heading">Chọn Ca Trực Bể Sinh Học</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-shifts" aria-label="Đóng chọn ca">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shift-list" id="shift-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: DIAGNOSTIC LOG -->
+  <div class="modal-backdrop" id="modal-log" hidden role="dialog" aria-modal="true" aria-labelledby="log-heading">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">NHẬT KÝ PHÂN TÍCH CA TRỰC</span>
+          <h2 id="log-heading">Diễn Biến Chẩn Đoán Theo Ngày</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-log" aria-label="Đóng nhật ký">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="log-list" id="log-list">
+          <p class="empty-note">Chưa có ngày nào được chốt trong ca trực này.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SHIFT RESULT CEREMONY -->
+  <div class="modal-backdrop" id="modal-result" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card modal-result-card">
+      <div class="result-banner" id="result-banner">
+        <div class="result-badge" id="result-badge">ĐẠT CHUẨN QCVN</div>
+        <h2 id="result-title">Hoàn thành CA 01!</h2>
+        <p id="result-subtitle"></p>
+      </div>
+      <div class="modal-body">
+        <div class="result-stats" id="result-stats"></div>
+        <div class="result-analysis" id="result-analysis" data-ga-cause></div>
+        <div class="result-actions">
+          <button id="btn-result-replay" class="scada-btn" type="button" data-ga-ui="restart">↻ Chơi lại ca này</button>
+          <button id="btn-result-next" class="scada-btn primary-btn" type="button">Tiếp tục ca sau →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: QUICK HOW-TO-PLAY ONBOARDING -->
+  <div class="modal-backdrop" id="modal-guide" hidden role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+    <div class="modal-card modal-guide-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">HƯỚNG DẪN VẬN HÀNH NHANH (30 GIÂY)</span>
+          <h2 id="guide-heading">Cách chơi Ca Trực Bể Sinh Học</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modal-guide" aria-label="Đóng hướng dẫn">✕</button>
+      </div>
+      <div class="modal-body guide-body">
+        <div class="guide-mission" id="guide-mission">
+          <strong>🎯 Mục tiêu ca trực:</strong> Giữ các chỉ số nước ra (hàng giữa màn hình) chuyển <strong>XANH (đạt QCVN)</strong> đủ số ngày yêu cầu mà <strong>không vượt Ngân sách</strong>.
+        </div>
+
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="guide-num">1</span>
+            <div>
+              <strong>Chỉnh 4 máy/van công nghệ (hàng dưới)</strong>
+              <p>
+                • <b>SRT</b> (Van xả bùn): giữ vi khuẩn AOB không bị rửa trôi (trời lạnh 12°C phải tăng SRT).<br/>
+                • <b>DO</b> (Máy thổi khí): giữ <b>≥ 2.0 mg/L</b> để tránh bung bùn, đừng tăng quá 3.5 gây tốn điện.<br/>
+                • <b>IR</b> (Tuần hoàn nội — mở từ CA 04): bơm về ngăn Thiếu khí khử NO₃⁻, hoàn kiềm &amp; tiết kiệm O₂.<br/>
+                • <b>Kiềm</b> (Phễu NaOH): giữ <b>Kiềm dư ≥ 70 g/m³</b> (pH ≥ 6.8) để AOB không chết ngạt.
+              </p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <span class="guide-num">2</span>
+            <div>
+              <strong>Bấm thẳng lên bể &amp; Soi Kính Hiển Vi (🔬)</strong>
+              <p>Bạn có thể bấm trực tiếp vào bất kỳ thiết bị nào trên hình vẽ để chọn nhanh, hoặc bấm <b>🔬 Soi bùn</b> để xem bông bùn có bị <b>bung sợi</b> (dùng <i>Clo RAS</i>), <b>nổi bọt</b> (<i>Vớt bọt</i>), <b>trồi bùn N₂</b> (<i>Tăng RAS / IR</i>) hay <b>nghẹt màng MBR</b> (<i>Rửa MBR</i>).</p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <span class="guide-num">3</span>
+            <div>
+              <strong>Theo dõi đồng hồ ca trực hoặc bấm ⏭ Chốt ngày</strong>
+              <p>Mỗi ngày vận hành tự chạy trong 18 giây (có nút <b>⏸ Tạm dừng</b>, <b>1x / 2x</b>). Khi thấy toàn bộ chỉ số đã ổn định XANH, bạn có thể bấm <b>⏭ Chốt ngày</b> để sang ngày kế tiếp ngay!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-actions">
+          <button id="btn-guide-start" class="scada-btn primary-btn guide-start-btn" type="button">Bắt đầu vận hành ca trực →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="coach-layer" id="coach-layer" hidden aria-hidden="true">
+    <div class="coach-spotlight" id="coach-spotlight" hidden aria-hidden="true"></div>
+    <div id="coach-live" aria-live="polite" aria-atomic="true" hidden></div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

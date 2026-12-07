@@ -1,0 +1,337 @@
+[
+  {
+    "id": "shift-1",
+    "code": "CA 01",
+    "title": "Khởi động CMAS (Khử bCOD)",
+    "chapter": "Ch05.1 & Ch06",
+    "summary": "Vận hành bể bùn hoạt tính hiếu khí cơ bản xử lý nước thải sinh hoạt 20°C. Giữ bCOD và TSS đạt QCVN với chi phí điện hợp lý.",
+    "hint": "Dùng SRT vừa phải (5–8 ngày) và DO khoảng 2.0 mg/L. Tránh hạ DO < 1.5 vì sẽ kích thích bung bùn sợi (SVI > 150).",
+    "days": 5,
+    "minCompliantDays": 4,
+    "budget": 5200,
+    "plant": {
+      "V_aer": 3000,
+      "V_anox": 0,
+      "R_ras": 0.5,
+      "hasAnoxic": false,
+      "targets": { "bCOD": 25, "TSS": 30, "NH4": null, "NO3": null, "alk": null }
+    },
+    "initialState": { "pH": 7.1, "svi": 125, "foam": 8, "rising": 0 },
+    "defaultControls": { "srt": 2.5, "doSet": 0.7, "ir": 0, "alkDose": 0, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 10000, "bCOD": 260, "TKN": 25, "alkIn": 180, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Dòng vào ổn định đầu tuần.",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Bơm nâng đang chạy đều 10,000 m³/ngày, nước vào mát 20°C. Kiểm tra lại DO và SRT trước khi bàn giao nhé!", "severity": "info" }
+      },
+      {
+        "day": 2, "Q": 10500, "bCOD": 280, "TKN": 26, "alkIn": 180, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Lưu lượng tăng nhẹ giờ cao điểm.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Mẫu trưa nay bCOD nhích lên 280 mg/L, bông bùn lắng tốt nếu giữ DO ≥ 1.8 mg/L.", "severity": "info" }
+      },
+      {
+        "day": 3, "Q": 12000, "bCOD": 340, "TKN": 28, "alkIn": 175, "temp": 20, "grease": 8, "nbVSS": 25,
+        "event": "Sốc tải hữu cơ bCOD tăng lên 340 mg/L!",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Cảnh báo! Khu chế biến xả đợt lớn, Q vọt 12,000 m³/d và bCOD lên 340 mg/L — giữ vững khí thổi!", "severity": "warn" }
+      },
+      {
+        "day": 4, "Q": 11000, "bCOD": 300, "TKN": 26, "alkIn": 180, "temp": 20, "grease": 6, "nbVSS": 24,
+        "event": "Tải lượng bắt đầu hạ nhiệt.",
+        "radio": { "speaker": "KS. Hùng", "role": "Bể lắng thứ cấp", "text": "Mặt nước máng tràn bắt đầu trong lại rồi. Cẩn thận đừng hạ DO sâu quá kẻo bung bùn sợi.", "severity": "info" }
+      },
+      {
+        "day": 5, "Q": 10000, "bCOD": 260, "TKN": 25, "alkIn": 180, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Giữ ổn định nước ra chốt ca.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Ngày cuối ca 01, thanh tra môi trường chuẩn bị lấy mẫu chốt bCOD và TSS. Giữ ổn định nhé!", "severity": "info" }
+      }
+    ]
+  },
+  {
+    "id": "shift-2",
+    "code": "CA 02",
+    "title": "Bật Nitrat hóa & Cân bằng Kiềm",
+    "chapter": "Ch05.2 & Ch06",
+    "summary": "Yêu cầu khử NH₄-N ≤ 5 mg/L trên nước thải giàu TKN (42 mg/L) nhưng độ kiềm đầu vào chỉ có 170 g CaCO₃/m³.",
+    "hint": "Nitrat hóa ngốn 7.14 g CaCO₃ / g N! Phải nâng SRT ≥ 7 ngày, DO ≥ 2.0 và châm thêm ~140–160 g/m³ kiềm để giữ kiềm dư ≥ 70 g/m³ (pH 6.8–7.0).",
+    "days": 5,
+    "minCompliantDays": 4,
+    "budget": 9800,
+    "plant": {
+      "V_aer": 4500,
+      "V_anox": 0,
+      "R_ras": 0.75,
+      "hasAnoxic": false,
+      "targets": { "bCOD": 25, "TSS": 30, "NH4": 5.0, "NO3": null, "alk": 70 }
+    },
+    "initialState": { "pH": 7.0, "svi": 108, "foam": 10, "rising": 0 },
+    "defaultControls": { "srt": 4, "doSet": 1.8, "ir": 0, "alkDose": 0, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 10000, "bCOD": 260, "TKN": 40, "alkIn": 175, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Bắt đầu áp chuẩn xả thải NH₄-N ≤ 5 mg/L.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Từ hôm nay bắt buộc NH₄-N ≤ 5 mg/L. Nhớ giữ SRT đủ dài cho AOB và tính sẵn 7.14 g kiềm cho mỗi g N!", "severity": "info" }
+      },
+      {
+        "day": 2, "Q": 10000, "bCOD": 270, "TKN": 42, "alkIn": 170, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "TKN tăng 42 mg/L — theo dõi sát độ kiềm dư!",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "TKN đầu vào lên 42 mg/L mà kiềm thô chỉ 170 g/m³. Không châm thêm NaHCO₃/vôi là pH sập dưới 6.8 ngay!", "severity": "warn" }
+      },
+      {
+        "day": 3, "Q": 10500, "bCOD": 280, "TKN": 44, "alkIn": 165, "temp": 20, "grease": 6, "nbVSS": 24,
+        "event": "Độ kiềm đầu vào tụt xuống 165 g/m³.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Cảnh báo tụt kiềm! Alk đầu vào chỉ còn 165 g/m³ trong khi TKN đạt 44 mg/L — tăng liều kiềm kịp thời!", "severity": "alert" }
+      },
+      {
+        "day": 4, "Q": 10000, "bCOD": 260, "TKN": 42, "alkIn": 170, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Duy trì AOB ổn định, không để pH tụt dưới 6.8.",
+        "radio": { "speaker": "KS. Hùng", "role": "Bể hiếu khí", "text": "Đầu dò pH đang dao động sát ngưỡng 7.0. Giữ đều DO và liều kiềm để AOB không bị sốc axit.", "severity": "info" }
+      },
+      {
+        "day": 5, "Q": 10000, "bCOD": 250, "TKN": 40, "alkIn": 175, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Ngày chốt ca kiểm tra mẫu NH₄-N.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Chốt mẫu NH₄-N và kiềm dư cuối ca. Nhìn đồng hồ điện và hóa chất đừng để vượt ngân sách nhé!", "severity": "info" }
+      }
+    ]
+  },
+  {
+    "id": "shift-3",
+    "code": "CA 03",
+    "title": "Sốc Lạnh Mùa Đông (12°C)",
+    "chapter": "Ch05.2 & Ch06",
+    "summary": "Nhiệt độ nước thải tụt đột ngột từ 20°C xuống 12°C làm tốc độ sinh trưởng AOB giảm mạnh theo Arrhenius (θ = 1.072).",
+    "hint": "Ở 12°C, SRT_min của AOB tăng vọt lên ~5–7 ngày. Hãy tăng SRT lên 11–13 ngày và giữ DO ≥ 2.5 mg/L để tránh rửa trôi AOB!",
+    "days": 5,
+    "minCompliantDays": 4,
+    "budget": 9200,
+    "plant": {
+      "V_aer": 5200,
+      "V_anox": 0,
+      "R_ras": 0.75,
+      "hasAnoxic": false,
+      "targets": { "bCOD": 25, "TSS": 30, "NH4": 4.0, "NO3": null, "alk": 70 }
+    },
+    "initialState": { "pH": 7.1, "svi": 102, "foam": 12, "rising": 0 },
+    "defaultControls": { "srt": 3.5, "doSet": 2.0, "ir": 0, "alkDose": 80, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 10000, "bCOD": 250, "TKN": 36, "alkIn": 175, "temp": 18, "grease": 5, "nbVSS": 22,
+        "event": "Không khí lạnh tràn về: nước hạ còn 18°C.",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Gió mùa đông bắc về rồi, cảm biến nhiệt nước thải giảm xuống 18°C. Chuẩn bị tăng SRT giữ bùn!", "severity": "info" }
+      },
+      {
+        "day": 2, "Q": 10000, "bCOD": 260, "TKN": 38, "alkIn": 170, "temp": 14, "grease": 5, "nbVSS": 22,
+        "event": "Nhiệt độ giảm sâu 14°C — SRT_min của AOB tăng nhanh!",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Nước tụt nhanh còn 14°C! Tốc độ AOB đang giảm theo hệ số Arrhenius 1.072, nâng ngay SRT và DO!", "severity": "warn" }
+      },
+      {
+        "day": 3, "Q": 10000, "bCOD": 260, "TKN": 38, "alkIn": 165, "temp": 12, "grease": 6, "nbVSS": 22,
+        "event": "Đỉnh rét 12°C! Giữ SRT đủ dài nhưng đừng để nổi bọt.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Báo động rét đỉnh điểm 12°C! SRT ngắn là rửa trôi sạch AOB, nhưng quá 13.5 ngày dễ sinh bọt đấy.", "severity": "alert" }
+      },
+      {
+        "day": 4, "Q": 10000, "bCOD": 255, "TKN": 37, "alkIn": 170, "temp": 12, "grease": 5, "nbVSS": 22,
+        "event": "Tiếp tục duy trì ở 12°C.",
+        "radio": { "speaker": "KS. Hùng", "role": "Bể hiếu khí", "text": "Nhiệt độ vẫn neo 12°C, nước lạnh hòa tan O₂ tốt hơn nên SOTR đỡ hao hơn chút — giữ chắc SRT!", "severity": "warn" }
+      },
+      {
+        "day": 5, "Q": 10000, "bCOD": 250, "TKN": 36, "alkIn": 175, "temp": 14, "grease": 5, "nbVSS": 22,
+        "event": "Nhiệt độ ấm dần lên 14°C.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Nước ấm lại 14°C, quần thể AOB sống sót tốt. Chốt mẫu NH₄-N ≤ 4 mg/L là hoàn thành xuất sắc!", "severity": "info" }
+      }
+    ]
+  },
+  {
+    "id": "shift-4",
+    "code": "CA 04",
+    "title": "Preanoxic & Tuần hoàn Nội (IR)",
+    "chapter": "Ch07",
+    "summary": "Mở ngăn thiếu khí đầu nguồn (V_anox = 1500 m³) để khử NO₃-N ≤ 9 mg/L, đồng thời tận dụng hoàn kiềm 3.57 và tiết kiệm oxy 2.86.",
+    "hint": "Dùng công thức IR = NOx/Ne − 1 − R (chọn IR ≈ 2.5–3.5). Đừng đẩy DO > 3.0 vì IR sẽ kéo oxy dư về ngăn thiếu khí làm giảm SDNR!",
+    "days": 5,
+    "minCompliantDays": 4,
+    "budget": 8200,
+    "plant": {
+      "V_aer": 4800,
+      "V_anox": 1500,
+      "R_ras": 0.5,
+      "hasAnoxic": true,
+      "targets": { "bCOD": 25, "TSS": 30, "NH4": 4.0, "NO3": 9.0, "alk": 70 }
+    },
+    "initialState": { "pH": 7.1, "svi": 105, "foam": 10, "rising": 0 },
+    "defaultControls": { "srt": 9, "doSet": 2.2, "ir": 0, "alkDose": 110, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 10000, "bCOD": 290, "TKN": 38, "alkIn": 150, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Ngăn thiếu khí đã sẵn sàng — bơm IR đang tắt (0).",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Máy khuấy chìm ngăn thiếu khí 1,500 m³ đã chạy! Mở bơm tuần hoàn nội IR ngay để kéo NO₃⁻ về khử nitrat.", "severity": "info" }
+      },
+      {
+        "day": 2, "Q": 10000, "bCOD": 300, "TKN": 40, "alkIn": 145, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Khi tăng IR, bạn có thể giảm bớt liều châm kiềm nhờ 3.57×ΔN!",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Khử nitrat đang hoàn lại 3.57 g kiềm/g N và tiết kiệm 2.86 g O₂/g N! Bạn hạ bớt liều kiềm cho đỡ tốn nhé.", "severity": "info" }
+      },
+      {
+        "day": 3, "Q": 10500, "bCOD": 310, "TKN": 42, "alkIn": 140, "temp": 18, "grease": 6, "nbVSS": 23,
+        "event": "Nhiệt độ hạ 18°C, tải TKN tăng 42 mg/L.",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Nước mát xuống 18°C và TKN nhích 42 mg/L. Giữ DO vừa phải 2.2–2.5 kẻo IR mang oxy thừa phá ngăn thiếu khí!", "severity": "warn" }
+      },
+      {
+        "day": 4, "Q": 10000, "bCOD": 300, "TKN": 40, "alkIn": 145, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Tối ưu chi phí điện + kiềm trong ngân sách.",
+        "radio": { "speaker": "KS. Hùng", "role": "Bể hiếu khí", "text": "Đồng hồ công tơ báo công suất thổi khí đã dịu nhờ tín dụng oxy 2.86. Tiếp tục giữ nhịp IR ổn định!", "severity": "info" }
+      },
+      {
+        "day": 5, "Q": 10000, "bCOD": 290, "TKN": 38, "alkIn": 150, "temp": 20, "grease": 5, "nbVSS": 22,
+        "event": "Chốt ca kiểm định Tổng Nitơ đầu ra.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Ngày kiểm định NO₃-N ≤ 9 mg/L và NH₄-N ≤ 4 mg/L. Giữ chắc thông số để chốt ca 04!", "severity": "info" }
+      }
+    ]
+  },
+  {
+    "id": "shift-5",
+    "code": "CA 05",
+    "title": "Cứu hộ Bung Bùn & Nổi Bọt",
+    "chapter": "Ch06 (Sự cố bùn)",
+    "summary": "Ca trực trước để DO quá thấp và SRT quá dài khiến bùn bung sợi (SVI = 190 mL/g) kèm lớp bọt Nocardioform dày 68% mặt bể!",
+    "hint": "Ngày 1: Nâng DO ≥ 2.2, hạ SRT về 8–10 ngày, dùng Clo liều thấp vào RAS để kéo SVI xuống < 150. Ngày 2: Vớt váng mặt phá bọt!",
+    "days": 5,
+    "minCompliantDays": 3,
+    "budget": 8200,
+    "plant": {
+      "V_aer": 4600,
+      "V_anox": 1200,
+      "R_ras": 0.5,
+      "hasAnoxic": true,
+      "targets": { "bCOD": 25, "TSS": 30, "NH4": 5.0, "NO3": 12.0, "alk": 70 }
+    },
+    "initialState": { "pH": 6.6, "svi": 190, "foam": 68, "rising": 10 },
+    "defaultControls": { "srt": 16, "doSet": 1.0, "ir": 1.0, "alkDose": 40, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 10000, "bCOD": 280, "TKN": 36, "alkIn": 140, "temp": 22, "grease": 20, "nbVSS": 24,
+        "event": "Báo động đỏ: SVI = 190 mL/g (bung sợi) & Bọt mặt 68%!",
+        "radio": { "speaker": "KS. Hùng", "role": "Bể lắng thứ cấp", "text": "Khẩn cấp! Bùn bung tràn máng với SVI = 190 mL/g, bọt nâu Nocardia phủ 68% mặt bể. Cần châm Clo vào RAS và nâng DO ngay!", "severity": "alert" }
+      },
+      {
+        "day": 2, "Q": 10000, "bCOD": 280, "TKN": 36, "alkIn": 145, "temp": 22, "grease": 18, "nbVSS": 24,
+        "event": "Dầu mỡ đầu vào vẫn cao — tiếp tục xử lý bọt & giữ DO ≥ 2.2.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Soi kính 100x thấy sợi dài đã gãy bớt nhưng váng dầu mỡ vẫn còn dày. Bật vớt váng mặt phá bọt và hạ SRT xuống!", "severity": "warn" }
+      },
+      {
+        "day": 3, "Q": 10000, "bCOD": 270, "TKN": 35, "alkIn": 150, "temp": 22, "grease": 10, "nbVSS": 22,
+        "event": "Tách dầu mỡ đầu nguồn đã bật, ổn định lại bể lắng.",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Bể tách dầu mỡ đầu nguồn đã hoạt động lại, grease giảm còn 10 mg/L. Tình hình đang đảo chiều tích cực!", "severity": "info" }
+      },
+      {
+        "day": 4, "Q": 10000, "bCOD": 270, "TKN": 35, "alkIn": 150, "temp": 22, "grease": 8, "nbVSS": 22,
+        "event": "Giữ SVI < 140 và không lạm dụng Clo gây sốc AOB.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Bông bùn kết tụ tròn trở lại, trùng loa kèn Vorticella đã xuất hiện! Ngưng châm Clo để bảo vệ AOB nhé.", "severity": "info" }
+      },
+      {
+        "day": 5, "Q": 10000, "bCOD": 260, "TKN": 34, "alkIn": 150, "temp": 22, "grease": 6, "nbVSS": 22,
+        "event": "Bàn giao ca sạch bọt, bùn lắng nén chặt.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Cứu hộ quá ngoạn mục! Giữ nước trong sạch bọt để bàn giao ca 05 cho tổ sau.", "severity": "info" }
+      }
+    ]
+  },
+  {
+    "id": "shift-6",
+    "code": "CA 06",
+    "title": "Tổng hợp Đô thị: Sốc tải & Trồi bùn",
+    "chapter": "Ch05–Ch07 Full",
+    "summary": "Ca trực tổng hợp mùa hè (25°C): nước ấm dễ gây trồi bùn bể lắng do khử nitrat ngoài ý muốn nếu NO₃-N cao, xen kẽ sốc tải TKN & bCOD.",
+    "hint": "Giữ IR đủ cao (3.0–3.5) để kéo NO₃-N ≤ 8 mg/L (dập tận gốc trồi bùn!), giữ DO ≈ 2.2–2.5, SRT ≈ 9–11 ngày và châm kiềm vừa đủ.",
+    "days": 6,
+    "minCompliantDays": 5,
+    "budget": 12500,
+    "plant": {
+      "V_aer": 5200,
+      "V_anox": 1800,
+      "R_ras": 0.5,
+      "hasAnoxic": true,
+      "targets": { "bCOD": 25, "TSS": 28, "NH4": 4.0, "NO3": 8.5, "alk": 70 }
+    },
+    "initialState": { "pH": 7.0, "svi": 120, "foam": 20, "rising": 55 },
+    "defaultControls": { "srt": 8, "doSet": 2.0, "ir": 0.5, "alkDose": 50, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 11000, "bCOD": 300, "TKN": 40, "alkIn": 140, "temp": 25, "grease": 8, "nbVSS": 24,
+        "event": "Nước ấm 25°C, bùn đang có dấu hiệu trồi mảng ở bể lắng (55%)!",
+        "radio": { "speaker": "KS. Hùng", "role": "Bể lắng thứ cấp", "text": "Báo động trồi bùn! Nước ấm 25°C khiến bọt khí N₂ đẩy từng mảng bùn nổi lên (55%). Tăng bơm RAS và kéo IR khử NO₃⁻ ngay!", "severity": "alert" }
+      },
+      {
+        "day": 2, "Q": 11500, "bCOD": 330, "TKN": 42, "alkIn": 135, "temp": 25, "grease": 10, "nbVSS": 25,
+        "event": "Tải hữu cơ & TKN tăng cao giờ cao điểm.",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Lưu lượng đô thị tăng lên 11,500 m³/d, TKN đạt 42 mg/L. Theo sát cân bằng kiềm và NO₃-N!", "severity": "warn" }
+      },
+      {
+        "day": 3, "Q": 12500, "bCOD": 360, "TKN": 45, "alkIn": 125, "temp": 26, "grease": 12, "nbVSS": 26,
+        "event": "Sốc tải cực đại! Q = 12,500 m³/d, TKN = 45, kiềm vào tụt 125.",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "ĐỈNH SỐC TẢI! Q = 12,500 m³/d, bCOD = 360, TKN = 45, kiềm tụt 125 g/m³ ở 26°C — giữ vững hệ thống bằng mọi giá!", "severity": "alert" }
+      },
+      {
+        "day": 4, "Q": 11500, "bCOD": 320, "TKN": 42, "alkIn": 135, "temp": 24, "grease": 10, "nbVSS": 24,
+        "event": "Mưa rào làm dịu tải nhưng vẫn cần kiểm soát NO₃⁻ & kiềm.",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Cơn mưa rào làm nước hạ xuống 24°C, tải lượng bắt đầu giảm dần về mức trung bình.", "severity": "info" }
+      },
+      {
+        "day": 5, "Q": 11000, "bCOD": 300, "TKN": 40, "alkIn": 140, "temp": 24, "grease": 8, "nbVSS": 24,
+        "event": "Duy trì ổn định chuẩn QCVN cột A.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Các chỉ tiêu bCOD, NH₄-N và NO₃-N đều đang bám sát chuẩn QCVN cột A. Không còn bọt N₂ ở bể lắng.", "severity": "info" }
+      },
+      {
+        "day": 6, "Q": 10500, "bCOD": 280, "TKN": 38, "alkIn": 145, "temp": 23, "grease": 6, "nbVSS": 22,
+        "event": "Ngày cuối tuần — bàn giao nhà máy an toàn!",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Ngày chốt ca 06! Đứng vững qua đỉnh sốc tải mùa hè thế này là đủ chuẩn Kỹ sư trưởng rồi.", "severity": "info" }
+      }
+    ]
+  },
+  {
+    "id": "shift-7",
+    "code": "CA 07",
+    "title": "Nâng cấp Màng MBR Khử Nitơ",
+    "chapter": "Ch06 & Ch07 (MBR)",
+    "summary": "Thay thế bể lắng trọng lực bằng cụm màng lọc sinh học MBR (R_ras = 3.5) giúp TSS siêu thấp ≤ 5 mg/L, nhưng phải kiểm soát áp suất xuyên màng TMP ≤ 35 kPa và sục khí thổi sạch màng.",
+    "hint": "Giữ DO ≥ 2.5 mg/L để vừa nitrat hóa vừa thổi sạch bề mặt màng. Do R_ras = 3.5 đã tuần hoàn lớn (IR = NOx/Ne − 1 − R), chỉ cần IR ≈ 0.8–1.5, châm kiềm vừa đủ và bấm nút \"Rửa MBR\" đúng lúc để giữ TMP ≤ 35 kPa!",
+    "days": 5,
+    "minCompliantDays": 4,
+    "budget": 9500,
+    "plant": {
+      "mode": "mbr",
+      "V_aer": 3200,
+      "V_anox": 1400,
+      "R_ras": 3.5,
+      "hasAnoxic": true,
+      "targets": { "bCOD": 20, "TSS": 5, "NH4": 3.0, "NO3": 8.0, "alk": 70, "tmp": 35 }
+    },
+    "initialState": { "pH": 7.0, "svi": 115, "foam": 15, "rising": 0, "tmp": 28 },
+    "defaultControls": { "srt": 8, "doSet": 1.6, "ir": 0, "alkDose": 20, "intervention": "none" },
+    "schedule": [
+      {
+        "day": 1, "Q": 10000, "bCOD": 300, "TKN": 40, "alkIn": 145, "temp": 20, "grease": 6, "nbVSS": 24,
+        "event": "Đưa cụm màng MBR vào vận hành với TMP khởi đầu 28 kPa.",
+        "radio": { "speaker": "KTV. Thảo", "role": "Cụm màng MBR", "text": "Cụm màng sợi rỗng đã đóng tải! R_ras = 3.5 nên không cần đẩy IR quá cao, nhưng TMP đang ở 28 kPa — nhớ giữ DO ≥ 2.5 thổi sạch màng!", "severity": "info" }
+      },
+      {
+        "day": 2, "Q": 10500, "bCOD": 320, "TKN": 42, "alkIn": 140, "temp": 20, "grease": 8, "nbVSS": 25,
+        "event": "Tải lượng tăng, TMP tiệm cận ngưỡng 35 kPa — cân nhắc rửa ngược màng!",
+        "radio": { "speaker": "KTV. Thảo", "role": "Cụm màng MBR", "text": "Đồng hồ chênh áp màng đang leo sát 35 kPa rồi! Bấm ngay nút \"Rửa MBR\" để rửa ngược & hóa chất trước khi bánh bùn bít lỗ màng!", "severity": "warn" }
+      },
+      {
+        "day": 3, "Q": 11500, "bCOD": 340, "TKN": 44, "alkIn": 135, "temp": 19, "grease": 10, "nbVSS": 26,
+        "event": "Đỉnh lưu lượng 11,500 m³/d (flux màng cao) & TKN = 44 mg/L!",
+        "radio": { "speaker": "KS. Minh", "role": "Trạm bơm đầu nguồn", "text": "Lưu lượng vọt 11,500 m³/d làm thông lượng qua màng tăng mạnh, kiềm thô giảm còn 135 g/m³ — canh sát TMP và pH nhé!", "severity": "alert" }
+      },
+      {
+        "day": 4, "Q": 10800, "bCOD": 315, "TKN": 42, "alkIn": 140, "temp": 20, "grease": 8, "nbVSS": 25,
+        "event": "Kiểm soát sinh khối bể màng X_m = X_aer·(1+R)/R và tối ưu chi phí.",
+        "radio": { "speaker": "KTV. Lan", "role": "Phòng thí nghiệm", "text": "Nước sau màng trong vắt như nước máy (TSS ~ 1.2 mg/L)! Giữ ổn định NO₃-N ≤ 8 mg/L và kiềm dư ≥ 70 g/m³.", "severity": "info" }
+      },
+      {
+        "day": 5, "Q": 10000, "bCOD": 295, "TKN": 39, "alkIn": 145, "temp": 20, "grease": 6, "nbVSS": 24,
+        "event": "Ngày chốt ca nghiệm thu nâng cấp hệ thống MBR!",
+        "radio": { "speaker": "Tổ trưởng Nam", "role": "Điều hành trung tâm", "text": "Ngày nghiệm thu dự án nâng cấp MBR! Giữ TMP ≤ 35 kPa và toàn bộ chỉ tiêu cột A để hoàn tất ca trực 07.", "severity": "info" }
+      }
+    ]
+  }
+]
